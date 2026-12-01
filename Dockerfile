@@ -33,7 +33,7 @@ COPY nginx.conf /app/nginx.conf
 ############
 
 # base image
-FROM groupclaes/nginx:latest
+FROM groupclaes/nginx:1.30.5
 
 #remove all content form html
 RUN rm -rf /usr/share/nginx/html/*

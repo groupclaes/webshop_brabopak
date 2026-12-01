@@ -61,7 +61,7 @@
               "ng2-pdf-viewer"
             ],
             "scripts": [],
-            "serviceWorker": true,
+            "serviceWorker": "ngsw-config.json",
             "browser": "src/main.ts"
           },
           "configurations": {
