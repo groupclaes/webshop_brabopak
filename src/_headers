@@ -1,0 +1,47 @@
+# Response headers for the Brabopak webshop on Cloudflare Workers static assets.
+# Copied into the asset directory by the Angular build (see the `assets` list in
+# angular.json). Cloudflare reads this file and does not serve it as a file itself.
+#
+# Scope: these rules apply to responses the asset layer produces. Requests matched by
+# assets.run_worker_first (/api/*) are answered by worker/index.js and keep whatever
+# headers the API returns — `_headers` is never applied to Worker-generated responses.
+#
+# This file is what replaces the add_header directives of nginx.conf.
+
+/*
+  Content-Security-Policy: default-src 'self' 'unsafe-inline' cdn.groupclaes.be; img-src 'self' pcm.groupclaes.be cdn.groupclaes.be www.google-analytics.com mcusercontent.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' www.google-analytics.com www.googletagmanager.com static.cloudflareinsights.com cdn.jsdelivr.net; font-src fonts.gstatic.com cdn.groupclaes.be; connect-src 'self' login.foodpartners-international.com api.groupclaes.be pcm.groupclaes.be www.google-analytics.com stats.g.doubleclick.net; style-src 'self' 'unsafe-inline' cdn.groupclaes.be fonts.googleapis.com
+  Strict-Transport-Security: max-age=16000000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# main-*, polyfills-* and the 30+ chunk-* files are content-hashed (outputHashing:
+# "all" in angular.json), so a new build always means new URLs and a year in the
+# browser cache cannot serve stale code.
+/chunk-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/main-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/polyfills-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/styles-*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# /assets/** (images, i18n JSON) keeps its filename between builds, so it keeps the
+# 30 days nginx.conf used to hand out rather than a year.
+/assets/*
+  Cache-Control: public, max-age=2592000
+
+# Fixed-name files that decide which version of the app a browser runs. Caching these
+# aggressively is how a deployment becomes impossible to roll out.
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ngsw.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=0, must-revalidate

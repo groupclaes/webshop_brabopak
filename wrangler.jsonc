@@ -1,0 +1,59 @@
+/**
+ * Cloudflare deployment for the Brabopak webshop frontend.
+ *
+ * The build output of `ng build --configuration production` is deployed as-is:
+ *   dist/browser  -> Workers static assets (served by Cloudflare, no Worker invoked)
+ *   worker/index.js -> runs for /api/* only, and proxies it to the webshop backend
+ *
+ * The shop and its API share the hostname shop.brabopak.com, so the Worker forwards
+ * /api/* to a DNS-only record of the same zone (see worker/index.js). Creating that
+ * record is the one manual step that cannot live in this file.
+ *
+ * Deploy:  npm run deploy:cf     (ng build + wrangler deploy)
+ * Preview: npm run preview:cf    (ng build + wrangler dev, local)
+ *
+ * Not deployed by this file: the legacy Docker/nginx pipeline (Dockerfile,
+ * Dockerfile_test, nginx.conf) is still what ships shop.brabopak.com today.
+ */
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "webshop-brabopak",
+  "main": "./worker/index.js",
+  // Not today's date on purpose: the workerd binary bundled by the wrangler version
+  // this repo resolves refuses to boot for a compatibility_date newer than
+  // 2026-08-27, which would break `npm run preview:cf`. An older date is always valid,
+  // in dev and in production. Same reason website_qualite-dor sits on 2026-08-06.
+  "compatibility_date": "2026-08-27",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/browser",
+    // Angular router owns the URLs: any path that is not a file serves index.html,
+    // which is what nginx.conf used to do with `try_files ... /index.html`.
+    "not_found_handling": "single-page-application",
+    // Static answers stay at the edge for free; only backend paths cost a Worker
+    // invocation.
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "vars": {
+    // DNS-only (grey-cloud) A/CNAME record inside brabopak.com that resolves to the
+    // server currently serving shop.brabopak.com/api. The Host header stays
+    // shop.brabopak.com, so the API needs no CORS or cookie changes.
+    "API_ORIGIN_RESOLVE": "origin.brabopak.com"
+  }
+  /**
+   * Once this Worker is routed on shop.brabopak.com, also turn off the workers.dev
+   * preview URL — index.html carries `robots: index, no-follow`, so a second public
+   * hostname would put the shop in search results twice:
+   *
+   *   "workers_dev": false,
+   *
+   * Bind the custom domain in the Cloudflare dashboard (Workers & Pages ->
+   * webshop-brabopak -> Domains & Routes), or with:
+   *   npx wrangler deployments list   /  wrangler secret list
+   */
+}

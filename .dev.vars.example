@@ -1,0 +1,13 @@
+# Copy to `.dev.vars` (gitignored) to run the Cloudflare Worker locally with
+# `npm run preview:cf`.
+#
+# `wrangler dev` has no Cloudflare DNS inside it, so cf.resolveOverride — the thing
+# that keeps /api on the shop's own hostname in production — does nothing locally.
+# Point API_ORIGIN_URL at an absolute base instead; the Worker then forwards
+# /api/<anything> to <base>/api/<anything>.
+#
+# Leave API_ORIGIN_RESOLVE set so a missing API_ORIGIN_URL is still obvious, and
+# remember that API_ORIGIN_RESOLVE is what belongs in wrangler.jsonc for production.
+
+API_ORIGIN_URL=http://localhost:8080
+API_ORIGIN_RESOLVE=origin.brabopak.com
