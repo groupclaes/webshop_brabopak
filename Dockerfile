@@ -33,7 +33,7 @@ COPY nginx.conf /app/nginx.conf
 ############
 
 # base image
-FROM groupclaes/nginx:1.30.5
+FROM groupclaes/nginx:latest
 
 #remove all content form html
 RUN rm -rf /usr/share/nginx/html/*
@@ -41,7 +41,7 @@ RUN rm -rf /usr/share/nginx/html/*
 # USER nginx
 
 # copy artifact build from the 'build environment'
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY --from=build /app/dist/browser /usr/share/nginx/html
 COPY --from=build /app/nginx.conf /etc/nginx/conf.d/default.conf
 
 # expose port 80

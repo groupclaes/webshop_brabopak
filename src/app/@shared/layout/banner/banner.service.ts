@@ -46,7 +46,7 @@ export class BannerService {
     return this._content ?? (
       // Show banner during December outlining opening hours during the holidays
       new Date().getMonth() === 11 ?
-        'Jouw partner in verpakking, <a href="//pcm.groupclaes.be/v4/content/bra/website/leaflet/20251113" target="_blank" rel="nofollow noopener" class="text-accent hover:underline">Opgelet! Aangepaste openingsuren tijdens eindejaar</a>' :
+        'Jouw partner in verpakking, <a href="//pcm.groupclaes.be/v4/content/bra/website/leaflet/12" target="_blank" rel="nofollow noopener" class="text-accent hover:underline">Opgelet! Aangepaste openingsuren tijdens eindejaar</a>' :
         'Jouw partner in verpakking'
     )
     //return this._content ?? 'Jouw partner in verpakking'
